@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Price Prediction</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.25);
+      padding: 30px 40px;
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #2a5298;
+    }
+
+    h3 {
+      text-align: left;
+      margin: 15px 0 8px;
+      font-size: 16px;
+      color: #444;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      border: 1px solid #bbb;
+      font-size: 16px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2a5298;
+      box-shadow: 0 0 6px rgba(42, 82, 152, 0.4);
+      outline: none;
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      display: block;
+      height: 14px;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    #sub {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #2a5298;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    #sub:hover {
+      background: #1e3c72;
+      transform: scale(1.03);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    #sub:after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 100%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #sub:active:after {
+      width: 200%;
+      height: 200%;
+      opacity: 0;
+      transition: width 0.4s ease-out, height 0.4s ease-out, opacity 0.8s ease-out;
+      opacity: 1;
+    }
+
+    .price-tag {
+      margin-top: 25px;
+      display: inline-block;
+      padding: 15px 25px;
+      background: #f7f9fc;
+      border-radius: 10px;
+      border: 2px solid #2a5298;
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .price-label {
+      display: block;
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .price-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #2a5298;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeSlideIn 0.6s ease-out forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <form action="{{ url_for('predict') }}" method="post" id="predictForm">
+      <h2>Car Price Prediction</h2>
+
+      <h3>Year of Purchase / Model Year</h3>
+      <input id="first" name="Year" type="text" required value="{{ request.form.get('Year', '') }}">
+      <span class="error" id="err-year"></span>
+
+      <h3>Showroom Price (in Lakhs)</h3>
+      <input id="second" name="Present_Price" type="text" required value="{{ request.form.get('Present_Price', '') }}">
+      <span class="error" id="err-price"></span>
+
+      <h3>Total Kilometers Driven</h3>
+      <input id="third" name="Kms_Driven" type="text" required value="{{ request.form.get('Kms_Driven', '') }}">
+      <span class="error" id="err-km"></span>
+
+      <h3>Number of Previous Owners (0 / 1 / 3)</h3>
+      <input id="fourth" name="Owner" type="text" required value="{{ request.form.get('Owner', '') }}">
+      <span class="error" id="err-owner"></span>
+
+      <h3>Fuel Type</h3>
+      <select name="Fuel_Type_Petrol" id="fuel" required>
+        <option value="Petrol" {% if request.form.get('Fuel_Type_Petrol') == 'Petrol' %}selected{% endif %}>Petrol</option>
+        <option value="Diesel" {% if request.form.get('Fuel_Type_Petrol') == 'Diesel' %}selected{% endif %}>Diesel</option>
+        <option value="CNG" {% if request.form.get('Fuel_Type_Petrol') == 'CNG' %}selected{% endif %}>CNG</option>
+      </select>
+
+      <h3>Seller Type</h3>
+      <select name="Seller_Type_Individual" id="resea" required>
+        <option value="Dealer" {% if request.form.get('Seller_Type_Individual') == 'Dealer' %}selected{% endif %}>Dealer</option>
+        <option value="Individual" {% if request.form.get('Seller_Type_Individual') == 'Individual' %}selected{% endif %}>Individual</option>
+      </select>
+
+      <h3>Transmission Type</h3>
+      <select name="Transmission_Mannual" id="research" required>
+        <option value="Manual" {% if request.form.get('Transmission_Mannual') == 'Manual' %}selected{% endif %}>Manual</option>
+        <option value="Automatic" {% if request.form.get('Transmission_Mannual') == 'Automatic' %}selected{% endif %}>Automatic</option>
+      </select>
+
+      <button id="sub" type="submit">Calculate Price</button>
+    </form>
+
+    {% if prediction_text %}
+    <div class="price-tag fade-in">
+      <span class="price-label">Predicted Selling Price:</span>
+      <span class="price-value">You Can Sell the Car at ₹{{ prediction_text }} lakhs</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    function isInteger(value) {
+      return /^[0-9]+$/.test(value); // only digits
+    }
+
+    function isNumeric(value) {
+      return /^-?\d*(\.\d+)?$/.test(value); // allows floats
+    }
+
+    const fields = [
+      { id: 'first', err: 'err-year', name: 'Year of Purchase', type: 'int' },
+      { id: 'second', err: 'err-price', name: 'Showroom Price', type: 'float' },
+      { id: 'third', err: 'err-km', name: 'Total Kilometers Driven', type: 'float' },
+      { id: 'fourth', err: 'err-owner', name: 'Number of Previous Owners', type: 'int' }
+    ];
+
+    fields.forEach(f => {
+      const input = document.getElementById(f.id);
+      const errSpan = document.getElementById(f.err);
+      input.addEventListener('input', () => {
+        if (input.value === '') {
+          errSpan.textContent = '';
+        } else if (f.type === 'int' && !isInteger(input.value)) {
+          errSpan.textContent = `${f.name} must be an integer`;
+        } else if (f.type === 'float' && !isNumeric(input.value)) {
+          errSpan.textContent = `${f.name} must be numeric`;
+        } else {
+          errSpan.textContent = '';
+        }
+      });
+    });
+
+    document.getElementById('predictForm').addEventListener('submit', function (e) {
+      let valid = true;
+      fields.forEach(f => {
+        const input = document.getElementById(f.id);
+        const errSpan = document.getElementById(f.err);
+        if (input.value === '') {
+          errSpan.textContent = '';
+        } else if (f.type === 'int' && !isInteger(input.value)) {
+          errSpan.textContent = `${f.name} must be an integer`;
+          valid = false;
+        } else if (f.type === 'float' && !isNumeric(input.value)) {
+          errSpan.textContent = `${f.name} must be numeric`;
+          valid = false;
+        } else {
+          errSpan.textContent = '';
+        }
+      });
+      if (!valid) e.preventDefault();
+    });
+  </script>
+</body>
+
+</html>
